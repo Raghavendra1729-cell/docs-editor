@@ -1,13 +1,11 @@
 import { execFile } from 'node:child_process';
 import path from 'node:path';
 import { generateJSON } from '@tiptap/html/server';
-import JSZip from 'jszip';
 import { marked } from 'marked';
 import { extensions, EMPTY_DOCUMENT } from './content.js';
 import { HttpError } from './errors.js';
 
 export const MAX_UPLOAD_BYTES = 1_000_000;
-const MAX_UNZIPPED_BYTES = 10_000_000;
 const MAX_HTML_LENGTH = 1_000_000;
 const WORD_LIMITS = { memoryMb: 256, milliseconds: 10_000 };
 // Each conversion has its own memory limit, so the number running at once needs one too.
@@ -24,7 +22,6 @@ const converters = {
     }
     conversions += 1;
     try {
-      await checkUnzippedSize(buffer);
       return generateJSON(await wordToHtml(buffer), extensions);
     } finally {
       conversions -= 1;
@@ -50,27 +47,6 @@ export async function importFile(file) {
 }
 
 const tooLarge = () => new HttpError(413, 'That file has too much content to import.');
-
-// A .docx is a zip, so a small upload can unpack into something huge. Count the real
-// bytes while unpacking (the sizes written in the zip can lie) and stop at the limit.
-async function checkUnzippedSize(buffer) {
-  const zip = await JSZip.loadAsync(buffer);
-  let total = 0;
-  for (const entry of Object.values(zip.files)) {
-    await new Promise((resolve, reject) => {
-      const stream = entry.nodeStream();
-      stream.on('data', (chunk) => {
-        total += chunk.length;
-        if (total > MAX_UNZIPPED_BYTES) {
-          stream.pause();
-          reject(tooLarge());
-        }
-      });
-      stream.on('error', reject);
-      stream.on('end', resolve);
-    });
-  }
-}
 
 // A converter that runs out of memory, time or output space counts as "too large".
 // An exit code of 1 is an ordinary failure, such as a damaged file.
