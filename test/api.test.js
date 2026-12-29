@@ -150,3 +150,14 @@ test('a Word file that multiplies while converting is refused', async () => {
   assert.equal((await alice('POST', '/documents/import', upload('notes.docx', file))).status, 413);
   assert.equal((await alice('GET', '/documents')).status, 200); // server is still up
 });
+
+test('only a few Word files are converted at the same time', async () => {
+  const alice = await signIn('alice');
+  const file = await readFile(new URL('./files/notes.docx', import.meta.url));
+  const send = () => alice('POST', '/documents/import', upload('notes.docx', file));
+
+  const statuses = (await Promise.all(Array.from({ length: 6 }, send))).map((r) => r.status);
+
+  assert.ok(statuses.includes(201) && statuses.includes(503), String(statuses));
+  assert.equal((await send()).status, 201); // the slots are free again
+});

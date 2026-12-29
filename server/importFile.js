@@ -10,15 +10,25 @@ export const MAX_UPLOAD_BYTES = 1_000_000;
 const MAX_UNZIPPED_BYTES = 10_000_000;
 const MAX_HTML_LENGTH = 1_000_000;
 const WORD_LIMITS = { memoryMb: 256, milliseconds: 10_000 };
+// Each conversion has its own memory limit, so the number running at once needs one too.
+const MAX_CONVERSIONS = 2;
+let conversions = 0;
 const WORD_CONVERTER = path.join(import.meta.dirname, 'docxToHtml.js');
 
 const converters = {
   '.txt': (buffer) => textToDocument(buffer.toString('utf8')),
   '.md': (buffer) => generateJSON(marked.parse(buffer.toString('utf8')), extensions),
   '.docx': async (buffer) => {
-    await checkUnzippedSize(buffer);
-    const html = await wordToHtml(buffer);
-    return generateJSON(html, extensions);
+    if (conversions >= MAX_CONVERSIONS) {
+      throw new HttpError(503, 'The server is busy importing. Please try again in a moment.');
+    }
+    conversions += 1;
+    try {
+      await checkUnzippedSize(buffer);
+      return generateJSON(await wordToHtml(buffer), extensions);
+    } finally {
+      conversions -= 1;
+    }
   },
 };
 

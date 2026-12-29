@@ -40,7 +40,7 @@ thinner.
 
 ## How it was checked
 
-- `npm test` runs seven API tests against the real server.
+- `npm test` runs eight API tests against the real server.
 - A headless browser run covered login, formatting, reload, leaving right after typing,
   sharing, read only access, Word import and the edit conflict, with no console errors.
 - Screenshots at desktop and phone width were reviewed for layout.
