@@ -31,6 +31,8 @@ these documents.
   There is now a size limit, the conversion runs in a separate process with memory, time and
   output limits, and there are tests for it. The first attempt used a thread, and a test showed it could
   still take the server down.
+- **Unsaved text could be dropped.** If a save had failed, going back to the document
+  list left without any warning. A second read of the code found it, and now it asks first.
 - **List spacing** looked too loose in the screenshots and was tightened.
 
 ## Left out on purpose

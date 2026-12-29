@@ -7,6 +7,7 @@ const DELAY_MS = 800;
 // browser never conflicts with itself. A conflict means someone else saved.
 export function useAutosave(id, loadedVersion) {
   const [status, setStatus] = useState('saved');
+  const [problem, setProblem] = useState(''); // why the last save failed
   const pending = useRef({});
   const version = useRef(loadedVersion);
   const running = useRef(null);
@@ -32,6 +33,7 @@ export function useAutosave(id, loadedVersion) {
           // Put the changes back, keeping anything typed while the request ran.
           pending.current = { ...changes, ...pending.current };
           conflicted.current = failure.status === 409;
+          setProblem(failure.message);
           setStatus(conflicted.current ? 'conflict' : 'error');
           return;
         }
@@ -73,5 +75,8 @@ export function useAutosave(id, loadedVersion) {
     };
   }, [flush]);
 
-  return { status, queue, flush };
+  const hasUnsaved = useCallback(() => hasPending(), []);
+  const discard = useCallback(() => (pending.current = {}), []);
+
+  return { status, problem, queue, flush, hasUnsaved, discard };
 }

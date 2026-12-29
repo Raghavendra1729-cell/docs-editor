@@ -71,6 +71,8 @@ permissions, saving, bad input and file import.
 - No live co-editing. Two people editing at once get the warning above instead.
 - Import keeps text, headings, lists and basic formatting. Images, tables, colours
   and page layout are dropped.
+- A Word file that unpacks to more than 10 MB is refused, and only two Word files are
+  converted at the same time.
 - Accounts are seeded. There is no sign up or password reset, and no limit on login
   attempts.
 - A new role reaches the other person when they reload the document.

@@ -1,6 +1,6 @@
 import StarterKit from '@tiptap/starter-kit';
 import { EditorContent, useEditor } from '@tiptap/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
 import ShareDialog from '../components/ShareDialog.jsx';
 import Toolbar from '../components/Toolbar.jsx';
@@ -38,7 +38,11 @@ function OpenDocument({ document }) {
   const [title, setTitle] = useState(document.title);
   const [sharing, setSharing] = useState(false);
   const [copyError, setCopyError] = useState('');
-  const { status, queue, flush } = useAutosave(document.id, document.version);
+  const { status, problem, queue, flush, hasUnsaved, discard } = useAutosave(
+    document.id,
+    document.version,
+  );
+  const lastTitle = useRef(document.title); // restored if the title box is left empty
 
   const editor = useEditor({
     extensions: [StarterKit],
@@ -50,13 +54,22 @@ function OpenDocument({ document }) {
 
   function rename(value) {
     setTitle(value);
-    if (value.trim()) queue({ title: value });
+    if (value.trim()) {
+      lastTitle.current = value;
+      queue({ title: value });
+    }
   }
 
   async function goBack(event) {
     event.preventDefault();
     await flush();
+    if (hasUnsaved() && !window.confirm('Your latest changes are not saved. Leave anyway?')) return;
     window.location.hash = '#/';
+  }
+
+  function reloadLatest() {
+    discard(); // the button already says so, no need for the browser to ask again
+    window.location.reload();
   }
 
   async function saveAsCopy() {
@@ -83,14 +96,19 @@ function OpenDocument({ document }) {
             maxLength={120}
             readOnly={!canEdit}
             onChange={(e) => rename(e.target.value)}
-            onBlur={() => !title.trim() && setTitle(document.title)}
+            onBlur={() => !title.trim() && setTitle(lastTitle.current)}
           />
           {canEdit ? (
             <span className={`status ${status}`} role="status">{STATUS_TEXT[status]}</span>
           ) : (
             <span className="status">View only, shared by {document.ownerName}</span>
           )}
-          {status === 'error' && <button onClick={flush}>Try again</button>}
+          {status === 'error' && (
+            <>
+              <span className="error">{problem}</span>
+              <button onClick={flush}>Try again</button>
+            </>
+          )}
           {document.role === 'owner' && (
             <button className="primary" onClick={() => setSharing(true)}>Share</button>
           )}
@@ -102,7 +120,7 @@ function OpenDocument({ document }) {
         <div className="conflict" role="alert">
           <span>Someone else saved this document while you were editing.</span>
           <button onClick={saveAsCopy}>Keep mine as a copy</button>
-          <button onClick={() => window.location.reload()}>Discard mine and reload</button>
+          <button onClick={reloadLatest}>Discard mine and reload</button>
           {copyError && <span className="error">{copyError}</span>}
         </div>
       )}
