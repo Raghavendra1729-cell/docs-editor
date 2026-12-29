@@ -1,7 +1,7 @@
 import path from 'node:path';
+import { Worker } from 'node:worker_threads';
 import { generateJSON } from '@tiptap/html/server';
 import JSZip from 'jszip';
-import mammoth from 'mammoth';
 import { marked } from 'marked';
 import { extensions, EMPTY_DOCUMENT } from './content.js';
 import { HttpError } from './errors.js';
@@ -9,14 +9,14 @@ import { HttpError } from './errors.js';
 export const MAX_UPLOAD_BYTES = 1_000_000;
 const MAX_UNZIPPED_BYTES = 10_000_000;
 const MAX_HTML_LENGTH = 1_000_000;
+const WORD_LIMITS = { memoryMb: 256, milliseconds: 10_000 };
 
 const converters = {
   '.txt': (buffer) => textToDocument(buffer.toString('utf8')),
   '.md': (buffer) => generateJSON(marked.parse(buffer.toString('utf8')), extensions),
   '.docx': async (buffer) => {
     await checkUnzippedSize(buffer);
-    // mammoth drops underline unless it is asked to keep it.
-    const { value: html } = await mammoth.convertToHtml({ buffer }, { styleMap: ['u => u'] });
+    const html = await wordToHtml(buffer);
     if (html.length > MAX_HTML_LENGTH) throw tooLarge();
     return generateJSON(html, extensions);
   },
@@ -60,6 +60,27 @@ async function checkUnzippedSize(buffer) {
       stream.on('end', resolve);
     });
   }
+}
+
+function wordToHtml(buffer) {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL('./docxWorker.js', import.meta.url), {
+      workerData: buffer,
+      resourceLimits: { maxOldGenerationSizeMb: WORD_LIMITS.memoryMb },
+    });
+    const timer = setTimeout(() => {
+      reject(tooLarge());
+      worker.terminate();
+    }, WORD_LIMITS.milliseconds);
+    worker.once('message', resolve);
+    worker.once('error', (error) => {
+      reject(error.code === 'ERR_WORKER_OUT_OF_MEMORY' ? tooLarge() : error);
+    });
+    worker.once('exit', () => {
+      clearTimeout(timer);
+      reject(new Error('The conversion stopped early.')); // ignored if already settled
+    });
+  });
 }
 
 // Plain text keeps its line breaks: one line becomes one paragraph.

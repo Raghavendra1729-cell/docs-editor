@@ -130,3 +130,23 @@ test('a Word file that unpacks to something huge is refused', async () => {
   assert.ok(bomb.length < 1_000_000);
   assert.equal((await alice('POST', '/documents/import', upload('bomb.docx', bomb))).status, 413);
 });
+
+test('a Word file that multiplies while converting is refused', async () => {
+  const alice = await signIn('alice');
+  // One long footnote, referenced thousands of times.
+  const w = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  const run = (xml) => `<w:p><w:r>${xml}</w:r></w:p>`;
+  const zip = new JSZip();
+  zip.file(
+    'word/document.xml',
+    `<w:document ${w}><w:body>${run('<w:footnoteReference w:id="1"/>').repeat(5000)}</w:body></w:document>`,
+  );
+  zip.file(
+    'word/footnotes.xml',
+    `<w:footnotes ${w}><w:footnote w:id="1">${run(`<w:t>${'a'.repeat(100_000)}</w:t>`)}</w:footnote></w:footnotes>`,
+  );
+  const file = await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
+
+  assert.equal((await alice('POST', '/documents/import', upload('notes.docx', file))).status, 413);
+  assert.equal((await alice('GET', '/documents')).status, 200); // server is still up
+});

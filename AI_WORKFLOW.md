@@ -27,7 +27,9 @@ these documents.
 - **An awkward piece of React code** set the document version inside `useState`. It was
   replaced by passing the version into the autosave hook.
 - **A small `.docx` could crash the server.** A Word file is a zip and can unpack to a
-  huge size. An automated security review flagged it, and there is now a limit and a test.
+  huge size, or multiply while it is converted. An automated security review flagged both.
+  There is now a size limit, the conversion runs in a separate thread with a memory and
+  time limit, and there are tests for it.
 - **List spacing** looked too loose in the screenshots and was tightened.
 
 ## Left out on purpose
@@ -37,7 +39,7 @@ thinner.
 
 ## How it was checked
 
-- `npm test` runs six API tests against the real server.
+- `npm test` runs seven API tests against the real server.
 - A headless browser run covered login, formatting, reload, leaving right after typing,
   sharing, read only access, Word import and the edit conflict, with no console errors.
 - Screenshots at desktop and phone width were reviewed for layout.

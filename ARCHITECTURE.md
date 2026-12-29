@@ -30,7 +30,8 @@ error prone. TipTap (built on ProseMirror) handles that, and I wrote the toolbar
 
 **Documents are stored as JSON, not HTML.** The server checks every save against the
 editor's schema, so unknown nodes such as scripts are refused. Imported Markdown and
-Word files are turned into the same JSON.
+Word files are turned into the same JSON. Word conversion runs in a separate thread with
+a memory and time limit, so a hostile file cannot crash the server.
 
 **A version number on each document.** A save sends the version it started from. The
 update only happens if that is still the current version, otherwise the server answers
@@ -56,7 +57,7 @@ an HttpOnly, SameSite cookie.
 
 ```
 server/   app.js, auth.js, documents.js, shares.js, access.js,
-          content.js (schema check), importFile.js, db.js
+          content.js (schema check), importFile.js, docxWorker.js, db.js
 src/      pages/, components/, useAutosave.js, api.js
 test/     api.test.js
 ```
