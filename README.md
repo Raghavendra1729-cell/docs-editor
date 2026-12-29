@@ -3,6 +3,8 @@
 A small document editor. You can write and format documents in the browser, import
 existing files, and share a document with another user.
 
+Live: https://ajaia-assesment.duckdns.org
+
 ## Demo accounts
 
 All accounts use the password `demo1234`. The login page also has one-click buttons.
@@ -37,6 +39,16 @@ docker run -p 3000:3000 -v docs-data:/data docs-editor
 
 The session cookie is HTTPS only inside the container. Chrome and Firefox still allow
 it on `localhost`, but put HTTPS in front for any other address.
+
+## Deployment
+
+The live copy runs in Docker on a small Ubuntu server, behind Caddy for HTTPS.
+`deploy/compose.yml` starts the app with a memory and CPU limit, and
+`deploy/docs.caddy.template` is the site block for Caddy.
+
+```bash
+docker compose -f deploy/compose.yml -p docs-editor up -d --build
+```
 
 ## Tests
 

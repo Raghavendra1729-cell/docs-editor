@@ -1,5 +1,11 @@
 # What is in this submission
 
+Live app: https://ajaia-assesment.duckdns.org
+
+Source code: https://github.com/Raghavendra1729-cell/docs-editor
+
+Walkthrough video: https://drive.google.com/file/d/1dLhwjgine6YYarWOXX0YOCf2tzhMhWRq/view?usp=sharing
+
 | Item                  | What it is                              |
 |-----------------------|-----------------------------------------|
 | `server/`, `src/`     | Source code (backend and frontend)      |
@@ -8,7 +14,9 @@
 | `ARCHITECTURE.md`     | Architecture note                       |
 | `AI_WORKFLOW.md`      | AI workflow note                        |
 | `Dockerfile`          | Container used for deployment           |
+| `deploy/`             | Compose file and Caddy site block       |
 | `SUBMISSION.md`       | This list                               |
+| `ALL_SUBMISSION.md`   | Links and all notes in one file         |
 | `live-url.txt`        | Link to the running app                 |
 | `video-url.txt`       | Link to the walkthrough video           |
 
