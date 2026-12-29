@@ -26,7 +26,7 @@ have taken most of the time and left the rest weak.
 ## Decisions
 
 **TipTap for the editor.** Writing a rich text editor on `contenteditable` is very
-error prone. TipTap (built on ProseMirror) handles that, and I wrote the toolbar.
+error prone. TipTap (built on ProseMirror) handles that, and only the toolbar is custom.
 
 **Documents are stored as JSON, not HTML.** The server checks every save against the
 editor's schema, so unknown nodes such as scripts are refused. Imported Markdown and
