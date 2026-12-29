@@ -26,6 +26,8 @@ these documents.
   writes lists as plain text. It was replaced with a file that uses real Word styles.
 - **An awkward piece of React code** set the document version inside `useState`. It was
   replaced by passing the version into the autosave hook.
+- **A small `.docx` could crash the server.** A Word file is a zip and can unpack to a
+  huge size. An automated security review flagged it, and there is now a limit and a test.
 - **List spacing** looked too loose in the screenshots and was tightened.
 
 ## Left out on purpose
@@ -35,7 +37,7 @@ thinner.
 
 ## How it was checked
 
-- `npm test` runs five API tests against the real server.
+- `npm test` runs six API tests against the real server.
 - A headless browser run covered login, formatting, reload, leaving right after typing,
   sharing, read only access, Word import and the edit conflict, with no console errors.
 - Screenshots at desktop and phone width were reviewed for layout.

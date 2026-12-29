@@ -1,18 +1,23 @@
 import path from 'node:path';
 import { generateJSON } from '@tiptap/html/server';
+import JSZip from 'jszip';
 import mammoth from 'mammoth';
 import { marked } from 'marked';
 import { extensions, EMPTY_DOCUMENT } from './content.js';
 import { HttpError } from './errors.js';
 
 export const MAX_UPLOAD_BYTES = 1_000_000;
+const MAX_UNZIPPED_BYTES = 10_000_000;
+const MAX_HTML_LENGTH = 1_000_000;
 
 const converters = {
   '.txt': (buffer) => textToDocument(buffer.toString('utf8')),
   '.md': (buffer) => generateJSON(marked.parse(buffer.toString('utf8')), extensions),
   '.docx': async (buffer) => {
+    await checkUnzippedSize(buffer);
     // mammoth drops underline unless it is asked to keep it.
     const { value: html } = await mammoth.convertToHtml({ buffer }, { styleMap: ['u => u'] });
+    if (html.length > MAX_HTML_LENGTH) throw tooLarge();
     return generateJSON(html, extensions);
   },
 };
@@ -28,8 +33,32 @@ export async function importFile(file) {
     const content = await convert(file.buffer);
     const title = path.basename(file.originalname, path.extname(file.originalname));
     return { title, content: content.content?.length ? content : EMPTY_DOCUMENT };
-  } catch {
+  } catch (error) {
+    if (error instanceof HttpError) throw error;
     throw new HttpError(400, 'That file could not be read. Is it damaged?');
+  }
+}
+
+const tooLarge = () => new HttpError(413, 'That file has too much content to import.');
+
+// A .docx is a zip, so a small upload can unpack into something huge. Count the real
+// bytes while unpacking (the sizes written in the zip can lie) and stop at the limit.
+async function checkUnzippedSize(buffer) {
+  const zip = await JSZip.loadAsync(buffer);
+  let total = 0;
+  for (const entry of Object.values(zip.files)) {
+    await new Promise((resolve, reject) => {
+      const stream = entry.nodeStream();
+      stream.on('data', (chunk) => {
+        total += chunk.length;
+        if (total > MAX_UNZIPPED_BYTES) {
+          stream.pause();
+          reject(tooLarge());
+        }
+      });
+      stream.on('error', reject);
+      stream.on('end', resolve);
+    });
   }
 }
 

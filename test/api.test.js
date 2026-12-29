@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
+import JSZip from 'jszip';
 import { createApp } from '../server/app.js';
 
 let server;
@@ -118,4 +119,14 @@ test('a Word file keeps headings, lists and underline', async () => {
   for (const expected of ['heading', 'bulletList', 'orderedList', 'underline']) {
     assert.ok(json.includes(expected), `missing ${expected}`);
   }
+});
+
+test('a Word file that unpacks to something huge is refused', async () => {
+  const alice = await signIn('alice');
+  const zip = new JSZip();
+  zip.file('word/document.xml', 'a'.repeat(20_000_000));
+  const bomb = await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
+
+  assert.ok(bomb.length < 1_000_000);
+  assert.equal((await alice('POST', '/documents/import', upload('bomb.docx', bomb))).status, 413);
 });
