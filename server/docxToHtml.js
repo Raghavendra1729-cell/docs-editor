@@ -13,10 +13,15 @@ async function checkUnzippedSize(file) {
   const zip = await JSZip.loadAsync(file);
   let total = 0;
   for (const entry of Object.values(zip.files)) {
-    for await (const chunk of entry.nodeStream()) {
-      total += chunk.length;
-      if (total > MAX_UNZIPPED_BYTES) process.exit(TOO_LARGE_EXIT_CODE);
-    }
+    await new Promise((resolve, reject) => {
+      const stream = entry.nodeStream();
+      stream.on('data', (chunk) => {
+        total += chunk.length;
+        if (total > MAX_UNZIPPED_BYTES) process.exit(TOO_LARGE_EXIT_CODE);
+      });
+      stream.on('error', reject);
+      stream.on('end', resolve);
+    });
   }
 }
 
