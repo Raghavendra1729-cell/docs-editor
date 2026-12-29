@@ -28,8 +28,9 @@ these documents.
   replaced by passing the version into the autosave hook.
 - **A small `.docx` could crash the server.** A Word file is a zip and can unpack to a
   huge size, or multiply while it is converted. An automated security review flagged both.
-  There is now a size limit, the conversion runs in a separate thread with a memory and
-  time limit, and there are tests for it.
+  There is now a size limit, the conversion runs in a separate process with memory, time and
+  output limits, and there are tests for it. The first attempt used a thread, and a test showed it could
+  still take the server down.
 - **List spacing** looked too loose in the screenshots and was tightened.
 
 ## Left out on purpose

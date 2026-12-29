@@ -1,13 +1,14 @@
-// Runs in its own thread so a hostile Word file cannot take the server's memory.
-import { parentPort, workerData } from 'node:worker_threads';
+// Runs as its own process: a .docx arrives on stdin and HTML leaves on stdout.
+// If a hostile file uses too much memory, only this process dies.
+import { buffer } from 'node:stream/consumers';
 import mammoth from 'mammoth';
 
 const { value } = await mammoth.convertToHtml(
-  { buffer: Buffer.from(workerData) },
+  { buffer: await buffer(process.stdin) },
   {
     styleMap: ['u => u'], // mammoth drops underline unless it is asked to keep it
     // The editor has no images, so they are never read.
     convertImage: mammoth.images.imgElement(() => ({ src: '' })),
   },
 );
-parentPort.postMessage(value);
+process.stdout.write(value);

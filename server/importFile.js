@@ -1,5 +1,5 @@
+import { execFile } from 'node:child_process';
 import path from 'node:path';
-import { Worker } from 'node:worker_threads';
 import { generateJSON } from '@tiptap/html/server';
 import JSZip from 'jszip';
 import { marked } from 'marked';
@@ -10,6 +10,7 @@ export const MAX_UPLOAD_BYTES = 1_000_000;
 const MAX_UNZIPPED_BYTES = 10_000_000;
 const MAX_HTML_LENGTH = 1_000_000;
 const WORD_LIMITS = { memoryMb: 256, milliseconds: 10_000 };
+const WORD_CONVERTER = path.join(import.meta.dirname, 'docxToHtml.js');
 
 const converters = {
   '.txt': (buffer) => textToDocument(buffer.toString('utf8')),
@@ -17,7 +18,6 @@ const converters = {
   '.docx': async (buffer) => {
     await checkUnzippedSize(buffer);
     const html = await wordToHtml(buffer);
-    if (html.length > MAX_HTML_LENGTH) throw tooLarge();
     return generateJSON(html, extensions);
   },
 };
@@ -62,24 +62,21 @@ async function checkUnzippedSize(buffer) {
   }
 }
 
+// A converter that runs out of memory, time or output space counts as "too large".
+// An exit code of 1 is an ordinary failure, such as a damaged file.
 function wordToHtml(buffer) {
   return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL('./docxWorker.js', import.meta.url), {
-      workerData: buffer,
-      resourceLimits: { maxOldGenerationSizeMb: WORD_LIMITS.memoryMb },
-    });
-    const timer = setTimeout(() => {
-      reject(tooLarge());
-      worker.terminate();
-    }, WORD_LIMITS.milliseconds);
-    worker.once('message', resolve);
-    worker.once('error', (error) => {
-      reject(error.code === 'ERR_WORKER_OUT_OF_MEMORY' ? tooLarge() : error);
-    });
-    worker.once('exit', () => {
-      clearTimeout(timer);
-      reject(new Error('The conversion stopped early.')); // ignored if already settled
-    });
+    const child = execFile(
+      process.execPath,
+      [`--max-old-space-size=${WORD_LIMITS.memoryMb}`, WORD_CONVERTER],
+      { timeout: WORD_LIMITS.milliseconds, maxBuffer: MAX_HTML_LENGTH },
+      (error, html) => {
+        if (!error) return resolve(html);
+        reject(error.code === 1 ? error : tooLarge());
+      },
+    );
+    child.stdin.on('error', () => {}); // the callback above already reports a dead child
+    child.stdin.end(buffer);
   });
 }
 
