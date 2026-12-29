@@ -1,0 +1,141 @@
+:root {
+  --desk: #e7ebef;
+  --paper: #ffffff;
+  --ink: #1b2430;
+  --muted: #566373;
+  --line: #cbd3dc;
+  --blue: #2447b8;
+  --blue-soft: #e4e9fb;
+  --green: #0d6b56;
+  --red: #a8262b;
+
+  font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--desk);
+  line-height: 1.5;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1 { font-size: 1.75rem; margin: 0; }
+h2 { font-size: 1.05rem; margin: 2rem 0 0.75rem; }
+a { color: var(--blue); }
+
+button, input, select {
+  font: inherit;
+  color: inherit;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.4rem 0.75rem;
+}
+button { cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--blue); }
+button:disabled { opacity: 0.45; cursor: default; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+.quiet { border-color: transparent; background: none; color: var(--muted); }
+.muted { color: var(--muted); }
+.error { color: var(--red); }
+.row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.spread { justify-content: space-between; }
+
+.sheet {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+
+.login { max-width: 26rem; margin: 8vh auto; padding: 2rem; }
+.login form { display: grid; gap: 0.75rem; margin-top: 1.25rem; }
+.login label { display: grid; gap: 0.25rem; }
+
+.home { max-width: 52rem; margin: 0 auto; padding: 2rem 1rem 4rem; }
+.home header { margin-bottom: 1.5rem; }
+
+.documents, .people { list-style: none; margin: 0; padding: 0; }
+.documents li, .people li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  padding: 0.75rem 1rem;
+}
+.documents li + li, .people li + li { border-top: 1px solid var(--line); }
+.documents a {
+  flex: 1;
+  min-width: 12rem;
+  font-family: 'Source Serif 4 Variable', Georgia, serif;
+  font-size: 1.15rem;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.shared-by { color: var(--green); }
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  padding: 0.6rem 1rem;
+}
+.title {
+  flex: 1;
+  min-width: 10rem;
+  font-weight: 700;
+  border-color: transparent;
+}
+.title:hover:not(:read-only) { border-color: var(--line); }
+.status { color: var(--muted); }
+.status.error, .status.conflict { color: var(--red); }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.6rem; }
+.toolbar button[aria-pressed='true'] { background: var(--blue-soft); border-color: var(--blue); }
+.format-bold { font-weight: 700; }
+.format-italic { font-style: italic; }
+.format-underline { text-decoration: underline; }
+
+.conflict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: #fbeaea;
+}
+
+.page { max-width: 50rem; min-height: 80vh; margin: 1.5rem auto 4rem; }
+.page .ProseMirror {
+  min-height: 80vh;
+  padding: clamp(1.25rem, 8vw, 4.5rem);
+  font-family: 'Source Serif 4 Variable', Georgia, serif;
+  font-size: 1.125rem;
+  line-height: 1.65;
+  outline: none;
+  overflow-wrap: anywhere;
+}
+.ProseMirror > :first-child { margin-top: 0; }
+.ProseMirror li p { margin: 0.25em 0; }
+.ProseMirror h1, .ProseMirror h2, .ProseMirror h3 { line-height: 1.25; margin: 1.5em 0 0.5em; }
+.ProseMirror h1 { font-size: 2rem; }
+.ProseMirror h2 { font-size: 1.5rem; }
+.ProseMirror h3 { font-size: 1.2rem; }
+.ProseMirror blockquote { margin-left: 0; padding-left: 1rem; border-left: 3px solid var(--line); }
+.ProseMirror pre { background: var(--desk); padding: 0.75rem 1rem; overflow-x: auto; }
+
+dialog {
+  width: min(34rem, calc(100% - 2rem));
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 1.5rem;
+  color: var(--ink);
+}
+dialog::backdrop { background: rgb(27 36 48 / 0.4); }
+dialog h2 { margin-top: 0; }
+dialog form input { flex: 1; min-width: 12rem; }
+dialog .people { margin: 1rem 0; }
+dialog .people span:first-child { flex: 1; }
+dialog .people li { padding-inline: 0; }

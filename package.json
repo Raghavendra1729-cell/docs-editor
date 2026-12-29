@@ -1,0 +1,37 @@
+{
+  "name": "docs-editor",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev:api": "node --watch server/index.js",
+    "dev:web": "vite",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@tiptap/core": "^3.35.3",
+    "@tiptap/html": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
+    "cookie-parser": "^1.4.7",
+    "express": "^5.3.0",
+    "happy-dom": "^21.0.4",
+    "mammoth": "^1.13.1",
+    "marked": "^18.4.5",
+    "multer": "^2.5.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/source-serif-4": "^6.0.2",
+    "@fontsource/atkinson-hyperlegible": "^6.0.0",
+    "@tiptap/react": "^3.35.3",
+    "@vitejs/plugin-react": "^6.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.6"
+  }
+}
